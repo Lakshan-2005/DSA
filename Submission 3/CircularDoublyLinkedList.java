@@ -1,66 +1,173 @@
 
 public class CircularDoublyLinkedList {
 
-    class Node {
+    private Node head;
+    private Node tail;
+    private int size;
+
+    private static class Node {
         int data;
+        Node previous;
         Node next;
-        Node prev;
 
         Node(int data) {
             this.data = data;
         }
     }
 
-    Node head = null;
+   
+    public void insertAtBeginning(int data) {
 
-    public void insert(int data) {
         Node newNode = new Node(data);
 
         if (head == null) {
-            head = newNode;
-            head.next = head;
-            head.prev = head;
+            head = tail = newNode;
+            newNode.next = newNode;
+            newNode.previous = newNode;
         } else {
-            Node last = head.prev;
-
-            last.next = newNode;
-            newNode.prev = last;
-
             newNode.next = head;
-            head.prev = newNode;
+            newNode.previous = tail;
+
+            head.previous = newNode;
+            tail.next = newNode;
+
+            head = newNode;
         }
+
+        size++;
     }
 
-    public void displayForward() {
+    public void insertAtEnd(int data) {
+
+        Node newNode = new Node(data);
+
         if (head == null) {
-            System.out.println("List is empty");
-            return;
+            head = tail = newNode;
+            newNode.next = newNode;
+            newNode.previous = newNode;
+        } else {
+            newNode.previous = tail;
+            newNode.next = head;
+
+            tail.next = newNode;
+            head.previous = newNode;
+
+            tail = newNode;
+        }
+
+        size++;
+    }
+
+    
+    public int deleteFromBeginning() {
+
+        if (head == null) {
+            throw new RuntimeException("List is empty!");
+        }
+
+        int removed = head.data;
+
+        if (head == tail) {
+            head = tail = null;
+        } else {
+            head = head.next;
+            head.previous = tail;
+            tail.next = head;
+        }
+
+        size--;
+        return removed;
+    }
+
+    
+    public int deleteFromEnd() {
+
+        if (head == null) {
+            throw new RuntimeException("List is empty!");
+        }
+
+        int removed = tail.data;
+
+        if (head == tail) {
+            head = tail = null;
+        } else {
+            tail = tail.previous;
+            tail.next = head;
+            head.previous = tail;
+        }
+
+        size--;
+        return removed;
+    }
+
+    // Search for an element
+    public boolean search(int value) {
+
+        if (head == null) {
+            return false;
         }
 
         Node current = head;
 
         do {
-            System.out.print(current.data + " ");
+            if (current.data == value) {
+                return true;
+            }
+
             current = current.next;
+
         } while (current != head);
 
-        System.out.println();
+        return false;
     }
 
-    public void displayBackward() {
+    
+    public void displayForward() {
+
         if (head == null) {
-            System.out.println("List is empty");
+            System.out.println("List is empty!");
             return;
         }
 
-        Node current = head.prev;
+        Node current = head;
+
+        System.out.print("Forward: ");
 
         do {
-            System.out.print(current.data + " ");
-            current = current.prev;
-        } while (current != head.prev);
+            System.out.print(current.data + " <-> ");
+            current = current.next;
 
-        System.out.println();
+        } while (current != head);
+
+        System.out.println("(back to head)");
+    }
+
+    public void displayBackward() {
+
+        if (tail == null) {
+            System.out.println("List is empty!");
+            return;
+        }
+
+        Node current = tail;
+
+        System.out.print("Backward: ");
+
+        do {
+            System.out.print(current.data + " <-> ");
+            current = current.previous;
+
+        } while (current != tail);
+
+        System.out.println("(back to tail)");
+    }
+
+    public int size() {
+        return size;
+    }
+
+    public boolean isEmpty() {
+        return size == 0;
     }
 
     public static void main(String[] args) {
@@ -68,15 +175,30 @@ public class CircularDoublyLinkedList {
         CircularDoublyLinkedList list =
                 new CircularDoublyLinkedList();
 
-        list.insert(10);
-        list.insert(20);
-        list.insert(30);
+        list.insertAtBeginning(20);
+        list.insertAtBeginning(10);
 
-        System.out.println("Forward:");
+        list.insertAtEnd(30);
+        list.insertAtEnd(40);
+
         list.displayForward();
-
-        System.out.println("Backward:");
         list.displayBackward();
+
+        System.out.println("Search 30: " + list.search(30));
+
+        System.out.println(
+                "Deleted from beginning: "
+                + list.deleteFromBeginning()
+        );
+
+        System.out.println(
+                "Deleted from end: "
+                + list.deleteFromEnd()
+        );
+
+        list.displayForward();
+        list.displayBackward();
+
+        System.out.println("Size: " + list.size());
     }
 }
-
