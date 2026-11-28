@@ -1,7 +1,12 @@
 
 public class LinkedListFIFOQueue {
 
-    class Node {
+    private Node front;
+    private Node rear;
+    private int size;
+
+    private static class Node {
+
         int data;
         Node next;
 
@@ -11,74 +16,106 @@ public class LinkedListFIFOQueue {
         }
     }
 
-    Node front = null;
-    Node rear = null;
-
+  
     public void enqueue(int data) {
+
         Node newNode = new Node(data);
 
         if (rear == null) {
-            front = newNode;
-            rear = newNode;
+            front = rear = newNode;
         } else {
             rear.next = newNode;
             rear = newNode;
         }
+
+        size++;
+
+        System.out.println(data + " added to queue.");
     }
 
-    public void dequeue() {
-        if (front == null) {
-            System.out.println("Queue is empty");
-        } else {
-            System.out.println("Removed: " + front.data);
-            front = front.next;
+   
+    public int dequeue() {
 
-            if (front == null) {
-                rear = null;
-            }
+        if (isEmpty()) {
+            throw new RuntimeException("Queue is empty!");
         }
-    }
 
-    public void peek() {
+        int removed = front.data;
+
+        front = front.next;
+
         if (front == null) {
-            System.out.println("Queue is empty");
-        } else {
-            System.out.println("Front element: " + front.data);
+            rear = null;
         }
+
+        size--;
+
+        return removed;
     }
 
+   
+    public int peek() {
+
+        if (isEmpty()) {
+            throw new RuntimeException("Queue is empty!");
+        }
+
+        return front.data;
+    }
+
+   
+    public boolean isEmpty() {
+        return front == null;
+    }
+
+    
+    public int size() {
+        return size;
+    }
+
+    
     public void display() {
-        if (front == null) {
-            System.out.println("Queue is empty");
+
+        if (isEmpty()) {
+            System.out.println("Queue is empty!");
             return;
         }
 
         Node current = front;
 
+        System.out.print("Front -> ");
+
         while (current != null) {
-            System.out.print(current.data + " ");
+
+            System.out.print(current.data + " -> ");
             current = current.next;
         }
 
-        System.out.println();
+        System.out.println("Rear");
     }
 
     public static void main(String[] args) {
 
-        LinkedListFIFOQueue queue = new LinkedListFIFOQueue();
+        LinkedListFIFOQueue queue =
+                new LinkedListFIFOQueue();
 
         queue.enqueue(10);
         queue.enqueue(20);
         queue.enqueue(30);
 
-        System.out.println("Queue elements:");
         queue.display();
 
-        queue.peek();
+        System.out.println("Front element: " + queue.peek());
 
-        queue.dequeue();
+        System.out.println("Dequeued: " + queue.dequeue());
 
-        System.out.println("After dequeue:");
         queue.display();
+
+        queue.enqueue(40);
+
+        queue.display();
+
+        System.out.println("Queue size: " + queue.size());
+        System.out.println("Is empty: " + queue.isEmpty());
     }
 }
